@@ -10,3 +10,6 @@ class Node:
         self.next_down = None
         self.next_left = None
         self.next_right = None
+
+    def __repr__(self):
+        return f"Node: {self.state} {self.position}"
