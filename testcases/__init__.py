@@ -1,0 +1,1 @@
+# Marks testcases folder as a regular Python package so `unittest discover` works.
