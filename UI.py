@@ -73,8 +73,8 @@ canvas = tk.Canvas(root, width=800, height=600)
 canvas.pack()
 
 # Creating the grids
-row: int = 20
-col: int = 20
+row: int = 25
+col: int = 25
 cell_size: int = 20
 model_frontend = GridFrontEnd(canvas, row, col, cell_size)
 model_backend = GridBackEnd(row, col)

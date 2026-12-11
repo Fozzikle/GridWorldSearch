@@ -3,16 +3,7 @@ from SearchAlgorithms import helper_functions
 from grid_backend import GridBackEnd
 from node import Node
 from node_state import NodeState
-
-
-class RecordingController:
-    """Stand-in for GridController: records update_node calls instead of painting a canvas."""
-
-    def __init__(self):
-        self.updates = []
-
-    def update_node(self, row, col, new_state):
-        self.updates.append((row, col, new_state))
+from testcases.fake_controller import FakeController
 
 
 class TestHelperFunctions(unittest.TestCase):
@@ -28,7 +19,7 @@ class TestHelperFunctions(unittest.TestCase):
     def setUp(self):
         # fresh grid and fake controller per test so nothing leaks between test methods
         self.backend = GridBackEnd(3, 3)
-        self.controller = RecordingController()
+        self.controller = FakeController(self.backend)
 
     def test_is_start_or_end(self):
         # Testing different forms of incorrectly parsing args
