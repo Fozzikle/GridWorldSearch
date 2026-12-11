@@ -9,4 +9,3 @@ class NodeState(Enum):
     FRONTIER = "FRONTIER"
     CHECKED = "CHECKED"
     SHORTEST = "SHORTEST"
-

@@ -109,7 +109,5 @@ class TestBackend(unittest.TestCase):
             self.backend.set_state(0, self.cols, state=NodeState.WALL)
 
 
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ from grid_frontend import GridFrontEnd
 from node_state import NodeState
 from SearchAlgorithms.breadth_first_search import BreadthFirstSearch
 from SearchAlgorithms.depth_first_search import DepthFirstSearch
+from SearchAlgorithms.dijkstra import Dijkstra
 
 
 def cell_press(event) -> None:
@@ -58,6 +59,10 @@ def dfs() -> None:
     dfs_object = DepthFirstSearch(controller, model_backend.get_node(start), model_backend.get_node(end))
     dfs_object.dfs()
 
+def djk() -> None:
+    djk_object = Dijkstra(controller, model_backend.get_node(start), model_backend.get_node(end))
+    djk_object.dijkstra()
+
 
 # making the window
 # TODO: make the window adjustable with the objects scaling to match
@@ -100,7 +105,7 @@ start_button = tk.Button(canvas,
                          text="Start",
                          width=20,
                          height=1,
-                         command=lambda: dfs())
+                         command=lambda: djk())
 start_button.place(x=400, y=500)
 
 
