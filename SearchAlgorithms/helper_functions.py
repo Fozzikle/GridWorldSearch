@@ -22,7 +22,7 @@ def is_checked_or_wall(node: Node) -> bool:
     return node.state == NodeState.CHECKED or node.state == NodeState.WALL
 
 
-def visit_neighbours(controller: GridController, node: Node, queue: list[Node], came_from: list[Node]) -> None:
+def visit_neighbours(controller: GridController, node: Node, queue: list[Node], came_from) -> None:
     neighbours = [node.next_up, node.next_down, node.next_left, node.next_right]
     for n in neighbours:
         if n is None:
