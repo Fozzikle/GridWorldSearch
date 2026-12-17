@@ -7,6 +7,7 @@ from SearchAlgorithms.breadth_first_search import BreadthFirstSearch
 from SearchAlgorithms.depth_first_search import DepthFirstSearch
 from SearchAlgorithms.dijkstra import Dijkstra
 from SearchAlgorithms.A_Star import A_Star
+from SearchAlgorithms.greedy import Greedy
 
 
 def cell_press(event) -> None:
@@ -68,6 +69,10 @@ def a_star() -> None:
     a_star_object = A_Star(controller, model_backend.get_node(start), model_backend.get_node(end))
     a_star_object.a_star()
 
+def greedy() -> None:
+    greedy_object = Greedy(controller, model_backend.get_node(start), model_backend.get_node(end))
+    greedy_object.greedy()
+
 
 # making the window
 # TODO: make the window adjustable with the objects scaling to match
@@ -110,7 +115,7 @@ start_button = tk.Button(canvas,
                          text="Start",
                          width=20,
                          height=1,
-                         command=lambda: a_star())
+                         command=lambda: greedy())
 start_button.place(x=400, y=500)
 
 

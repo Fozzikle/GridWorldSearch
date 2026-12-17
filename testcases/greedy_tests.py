@@ -26,7 +26,7 @@ class TestGreedy(unittest.TestCase):
     colours, only intermediate path cells turn SHORTEST. The difference is
     optimality: A* with an admissible heuristic always paints the shortest
     path, greedy never promises that — so these tests assert the path is a
-    genuine-connected chain rather than an exact length, except where the
+    genuine connected chain rather than an exact length, except where the
     layout leaves no choice or the test deliberately shows non-optimality.
     """
 
@@ -76,7 +76,7 @@ class TestGreedy(unittest.TestCase):
             for nxt in self._neighbours(cell):
                 if nxt in yellow and nxt not in found:
                     found.add(nxt)
-                    frontier.append(cell) if False else frontier.append(nxt)
+                    frontier.append(nxt)
         return found
 
     def _assert_found_path(self, start_pos, end_pos):
