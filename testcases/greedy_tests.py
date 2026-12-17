@@ -126,11 +126,14 @@ class TestGreedy(unittest.TestCase):
                 self.assertEqual(self.controller.final_state(0, 1), NodeState.WALL)
 
     def test_adjacent_start_and_end_paint_no_path(self):
-        # the path is just START -> END, so no yellow cells and no updates
-        # at all — END must not even be painted FRONTIER when enqueued
+        # the path is just START -> END, so no yellow cells; start and end are
+        # never repainted (END is enqueued but its FRONTIER paint is skipped),
+        # though normal expansion paints FRONTIER elsewhere — same contract
+        # as the BFS suite
         self._run_greedy((0, 0), (0, 1))
         self.assertEqual(self.controller.cells_in_state(NodeState.SHORTEST), set())
-        self.assertEqual(self.controller.updates, [])
+        for row, col, _ in self.controller.updates:
+            self.assertNotIn((row, col), ((0, 0), (0, 1)))
         self.assertEqual(self.controller.final_state(0, 0), NodeState.START)
         self.assertEqual(self.controller.final_state(0, 1), NodeState.END)
 

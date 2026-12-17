@@ -18,10 +18,13 @@ class DepthFirstSearch:
 
         self.step(stack, came_from)
 
-        # found path (starts from end)
-        found_path = get_path_from_camefrom(came_from, shortest_path, came_from[self.end])
-        # corrects orientation and applies the visualisation
-        path(self.controller, found_path)
+        # found path (starts from end), only if END was reachable from START
+        if self.end in came_from:
+            found_path = get_path_from_camefrom(came_from, shortest_path, came_from[self.end])
+            # corrects orientation and applies the visualisation
+            path(self.controller, found_path)
+        else:
+            print("No path found: END is not reachable from START")
         return
 
     def step(self, stack, came_from):
