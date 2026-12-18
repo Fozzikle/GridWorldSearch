@@ -46,7 +46,7 @@ pip install -r requirements.txt
 Clone the repository and install dependencies from the project root:
 
 ```bash
-git clone https://github.com/<your-username>/GridWorldSearch.git
+git clone https://github.com/Fozzikle/GridWorldSearch.git
 cd GridWorldSearch
 python -m venv .venv
 .venv/Scripts/activate        # Windows (use .venv/bin/activate on Linux/macOS)
