@@ -56,7 +56,7 @@ pip install -r requirements.txt
 Run the app (imports expect the project root as the working directory):
 
 ```bash
-python UI.py
+python main.py
 ```
 
 ## Controls

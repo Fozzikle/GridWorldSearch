@@ -20,7 +20,7 @@ only dependency is numpy (`requirements.txt`, used by tests).
 Run from the project root (imports depend on it being the working directory):
 
 ```bash
-.venv/Scripts/python.exe UI.py                          # run the app
+.venv/Scripts/python.exe main.py                          # run the app
 .venv/Scripts/python.exe -m unittest discover -t . -s testcases -p "*_tests.py" -v   # all tests
 .venv/Scripts/python.exe -m unittest testcases.backend_tests.TestBackend.test_grid_size -v  # single test
 ```
