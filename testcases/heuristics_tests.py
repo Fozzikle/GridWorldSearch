@@ -1,9 +1,7 @@
 import math
 import unittest
 from collections import deque
-
 from grid_backend import GridBackEnd
-from node import Node
 from SearchAlgorithms.heuristics.euclidean import euclidean
 from SearchAlgorithms.heuristics.manhattan import manhattan
 

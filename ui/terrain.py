@@ -6,7 +6,6 @@ tuples) and only mutate node `state` / `weight` attributes.
 """
 
 import random
-
 from node_state import NodeState
 
 

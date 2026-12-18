@@ -12,15 +12,13 @@ created until App() is constructed.
 
 import time
 import tkinter as tk
-
 from grid_backend import GridBackEnd
 from grid_frontend import GridFrontEnd
 from node_state import NodeState
 from ui.algorithm_info import ALGORITHMS
-from ui.panel import InfoPanel
+from ui.panel import InfoPanel, PANEL_MAX, WIDTH
 from ui.recording import RecordingController
 from ui.terrain import assign_weights, generate_maze
-
 from SearchAlgorithms.A_Star import A_Star
 from SearchAlgorithms.breadth_first_search import BreadthFirstSearch
 from SearchAlgorithms.depth_first_search import DepthFirstSearch
@@ -33,12 +31,12 @@ ROWS = COLS = 25
 CELL_SIZE = 20
 CANVAS_BG = "#0d1117"
 
+BASE_WIDTH = 900  # baseline window width; the panel only grows beyond this
+
 SPEED_MIN, SPEED_MAX, SPEED_DEFAULT = 1, 400, 30
 REPLAY_TICK_S = 0.03  # replay polls ~33x/s and draws speed*TICK steps per tick
 
 # (name, callable) pairs for the heuristic cycle; H steps through them.
-# euclidean is a non-integer lower bound on step counts — fine as a heuristic,
-# never for step counting.
 HEURISTICS = (
     ("Manhattan", manhattan),
     ("Euclidean", euclidean),
@@ -51,12 +49,9 @@ class App:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("Grid World Search")
-        # Default window large enough to show the whole InfoPanel (its legend
-        # reaches ~700px down); the canvas takes the remaining space and the
-        # grid rescales to whatever window size results.
-        self.root.geometry("900x780")
+        self.root.geometry(f"{BASE_WIDTH}x780")
 
-        # --- grid stack --------------------------------------------------
+        # grid stack
         self.backend = GridBackEnd(ROWS, COLS)
         self.canvas = tk.Canvas(
             self.root, width=ROWS * CELL_SIZE, height=COLS * CELL_SIZE,
@@ -75,7 +70,7 @@ class App:
         self.panel = InfoPanel(self.root)
         self.panel.pack(side="right", fill="y", padx=(0, 10), pady=10)
 
-        # --- interaction state -------------------------------------------
+        # interaction state
         self._algorithm_key = 1
         self._heuristic_index = 0
         self._placement = 0  # 0 = awaiting START, 1 = awaiting END, 2 = both placed
@@ -84,7 +79,7 @@ class App:
         self._w_held = False
         self._last_painted = None  # last cell touched while dragging walls
 
-        # --- replay state -------------------------------------------------
+        # replay state
         self._speed = SPEED_DEFAULT
         self._replaying = False
         self._paused = False
@@ -98,7 +93,7 @@ class App:
         self._bind_events()
         self.panel.set_heuristic(HEURISTICS[self._heuristic_index][0])
 
-    # --- algorithm wrappers (called via _dispatch) ------------------------
+    # algorithm wrappers (called via _dispatch)
 
     def bfs(self):
         BreadthFirstSearch(self.controller, self._start_node(), self._end_node()).bfs()
@@ -135,7 +130,7 @@ class App:
         {1: self.bfs, 2: self.dfs, 3: self.djk, 4: self.a_star,
          5: self.greedy}[self._algorithm_key]()
 
-    # --- event wiring ------------------------------------------------------
+    # event wiring
 
     def _bind_events(self):
         root = self.root
@@ -162,8 +157,9 @@ class App:
             root.bind(f"<KeyRelease-{w}>", self._on_w_up)
         self.canvas.bind("<Button-1>", self._on_press)
         self.canvas.bind("<B1-Motion>", self._on_drag)
+        root.bind("<Configure>", self._on_resize)
 
-    # --- keyboard handlers --------------------------------------------------
+    # keyboard handlers
 
     def _select_algorithm(self, key):
         if key not in ALGORITHMS:
@@ -244,7 +240,15 @@ class App:
     def _on_w_up(self, _event=None):
         self._w_held = False
 
-    # --- mouse --------------------------------------------------------------
+    def _on_resize(self, event):
+        # Grow the info panel with the window (up to PANEL_MAX), taking a
+        # quarter of the width beyond the baseline; the canvas keeps the rest.
+        # Panel-driven resizes don't re-fire root's <Configure>, so this
+        # can't feed back into itself.
+        extra = max(0, event.width - BASE_WIDTH)
+        self.panel.set_width(min(PANEL_MAX, WIDTH + extra // 4))
+
+    # mouse
 
     def _on_press(self, event):
         cell = self.frontend.cell_at(event.x, event.y)
@@ -278,7 +282,25 @@ class App:
             self.controller.update_node(row, col, NodeState.END)
             self._placement = 2
 
-    # --- run: record, restore, replay ---------------------------------------
+    def _on_drag(self, event):
+        # While W is held, dragging only ever PAINTS walls — it never toggles
+        # a cell back to OFF (that stays a deliberate single W+click on the
+        # press). This is what keeps click-and-drag wall painting consistent:
+        # sweeping the pointer back and forth across a cell can no longer
+        # alternate WALL -> OFF -> WALL and leave cells half-erased.
+        if not self._w_held:
+            return
+        cell = self.frontend.cell_at(event.x, event.y)
+        if cell is None:
+            return
+        row, col = cell
+        if (row, col) == self._last_painted:
+            return  # still inside the same cell: nothing to repaint
+        self._last_painted = (row, col)
+        if self.backend.check_state(row, col) == NodeState.OFF:
+            self.controller.update_node(row, col, NodeState.WALL)
+
+    # run: record, restore, replay
 
     def _run(self):
         if self._start is None or self._end is None:
@@ -391,7 +413,7 @@ class App:
         self._replaying = False
         self._paused = False
 
-    # --- results / stats helpers ---------------------------------------------
+    # results / stats helpers
 
     def _clear_results(self):
         """FRONTIER/CHECKED/SHORTEST cells go away; terrain/weights/S/G stay.

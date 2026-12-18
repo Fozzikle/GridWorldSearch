@@ -1,5 +1,4 @@
 """Tests for ui/terrain.py — perfect-maze generation and weight assignment.
-
 Headless: builds its own GridBackEnd(25, 25) per test, never touches tkinter.
 Property-based — no test asserts on an exact maze layout; seeds are fixed
 only where a reproducible grid helps diagnose a failure.
@@ -8,7 +7,6 @@ only where a reproducible grid helps diagnose a failure.
 import random
 import unittest
 from collections import deque
-
 from grid_backend import GridBackEnd
 from node_state import NodeState
 from ui.terrain import assign_weights, generate_maze

@@ -19,9 +19,6 @@ class GridFrontEnd:
         self.rows = rows
         self.cols = cols
         self.cell_size = cell_size
-        # Current canvas dimensions in pixels; cells stretch to fill them on
-        # resize() — uniformly: cells stay square and the grid stays centred
-        # in the canvas (leftover space becomes background margin).
         self.width = float(canvas.cget("width"))
         self.height = float(canvas.cget("height"))
         self.id_map = {}
@@ -38,7 +35,7 @@ class GridFrontEnd:
                                                   outline=self._CELL_OUTLINE)
                 self.id_map[(i, j)] = cell_id
 
-    # --- layout helpers (single source of truth for cell geometry) -------
+    # layout helpers (single source of truth for cell geometry)
 
     def _scale(self) -> tuple[float, float, float]:
         """Uniform cell size and centring offsets, derived from the current
@@ -103,7 +100,7 @@ class GridFrontEnd:
         for key in set(self.text_map) | set(self.weight_map):
             self._layout_text(key[0], key[1])
 
-    # --- state drawing ---------------------------------------------------
+    # state drawing
 
     def set_state(self, row: int, col: int, colour: str, state: NodeState = None,
                   weight: int = 1) -> None:

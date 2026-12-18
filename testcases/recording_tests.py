@@ -1,5 +1,4 @@
 import unittest
-
 from grid_backend import GridBackEnd
 from node_state import NodeState
 from SearchAlgorithms.breadth_first_search import BreadthFirstSearch

@@ -12,10 +12,9 @@ never instantiates widgets at import time.
 """
 
 import tkinter as tk
-
 from ui.algorithm_info import ALGORITHMS
 
-# --- palette ------------------------------------------------------------
+# palette
 BG = "#161b2b"       # panel background
 HEADING = "#f5c542"  # section headings / algorithm title
 BODY = "#e6e9f2"     # normal text
@@ -25,7 +24,8 @@ NEGATIVE = "#f05a6e" # e.g. "No path"
 GRID_LINE = "#1e2740"  # separators and swatch outlines
 
 WIDTH = 340
-WRAP = 304  # wraplength for the description label
+PANEL_MAX = 510  # 1.5 x WIDTH — the app stops widening the panel here
+WRAP = 304  # wraplength for the description label (WIDTH - 36 margin)
 
 # Legend: 8 cell states, (label, colour).
 LEGEND = (
@@ -69,7 +69,9 @@ class InfoPanel(tk.Frame):
 
     def __init__(self, parent=None, algorithm_key: int = 1):
         super().__init__(parent, bg=BG, width=WIDTH, padx=14, pady=12)
-        self.pack_propagate(False)  # keep the fixed ~340px width
+        # pack_propagate(False) makes the `width` option the packed width, so
+        # set_width() can resize the panel at runtime
+        self.pack_propagate(False)
 
         self._heuristic_name = "Manhattan"
         self._stat_values: dict[str, tk.Label] = {}
@@ -160,7 +162,7 @@ class InfoPanel(tk.Frame):
         self.set_algorithm(algorithm_key)
         self.set_stats({key: 0 for key, _label, _fmt in STATS})
 
-    # --- small layout helpers -------------------------------------------
+    # small layout helpers
 
     def _add_heading(self, text: str) -> None:
         tk.Label(
@@ -187,7 +189,7 @@ class InfoPanel(tk.Frame):
     def _add_separator(self) -> None:
         tk.Frame(self, bg=GRID_LINE, height=1).pack(fill="x", pady=(8, 0))
 
-    # --- public API (called by the app) ---------------------------------
+    # public API (called by the app)
 
     def set_algorithm(self, key: int) -> None:
         """Show the title/info for algorithm ``key`` (1-5)."""
@@ -225,6 +227,19 @@ class InfoPanel(tk.Frame):
         """Show the currently selected heuristic name (A*/Greedy only)."""
         self._heuristic_name = name
         self._heuristic_label.config(text=name)
+
+    def set_width(self, width: int) -> None:
+        """Resize the panel horizontally, re-wrapping text to fit."""
+        self.config(width=width)
+        wrap = max(1, width - 36)  # same margin as WIDTH=340 -> WRAP=304
+        self._title_label.config(wraplength=wrap)
+        self._description_label.config(wraplength=wrap)
+        for label in (
+            self._complexity_label,
+            self._frontier_label,
+            self._heuristic_label,
+        ):
+            label.config(wraplength=max(1, wrap - 60))
 
     def set_status(self, status: str) -> None:
         """Show a run status line, e.g. Running / Paused / Path found."""
