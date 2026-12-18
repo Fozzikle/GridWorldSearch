@@ -95,7 +95,7 @@ python -m unittest testcases.backend_tests.TestBackend.test_grid_size -v
 
 ```
 GridWorldSearch/
-├── UI.py                     # Entry point — constructs App and starts the mainloop
+├── main.py                     # Entry point — constructs App and starts the mainloop
 ├── grid_backend.py           # Model: node grid keyed by (row, col) tuples
 ├── node.py                   # Node: state, weight, position, neighbour pointers
 ├── node_state.py             # NodeState enum (OFF/WALL/START/END/FRONTIER/CHECKED/SHORTEST)
@@ -129,7 +129,3 @@ testable against a fake controller.
 For animation, the app uses a **record-then-replay** approach: the algorithm runs synchronously while the
 controller logs every state change, then the log is replayed on screen at a controllable speed. This keeps
 rendering independent of search performance.
-
-## License
-
-This project is currently unlicensed. See the repository owner for intended use.
